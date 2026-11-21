@@ -1,0 +1,196 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/diegotolosa/SemestreActual/Tecnicas de Pruebas de Software/ProyectoFinal/proyecto-BI-pruebas-de-software/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/diegotolosa/SemestreActual/Tecnicas de Pruebas de Software/ProyectoFinal/proyecto-BI-pruebas-de-software
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 63 items
+
+backend/tests/test_filtros_mvc.py::test_normaliza_distancia_virtual PASSED [  1%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_periodos-Dim_Tiempo-periodo] PASSED [  3%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_departamentos-Dim_Estudiante-depto_reside] PASSED [  4%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_departamentos_institucion-Dim_Institucion-depto_institucion] PASSED [  6%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_educacion_padre-Dim_Estudiante-educacion_padre] PASSED [  7%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_educacion_madre-Dim_Estudiante-educacion_madre] PASSED [  9%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_municipios-Dim_Estudiante-mcpio_reside] PASSED [ 11%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_instituciones-Dim_Institucion-nombre_institucion] PASSED [ 12%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_caracteres-Dim_Institucion-caracter_academico] PASSED [ 14%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_programas-Dim_Programa-programa_academico] PASSED [ 15%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_metodos-Dim_Programa-metodo_programa] PASSED [ 17%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_generos-Dim_Estudiante-genero] PASSED [ 19%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_estratos-Dim_Estudiante-estrato] PASSED [ 20%]
+backend/tests/test_filtros_mvc.py::test_endpoints_filtros_delegan_en_controller[listar_nucleos-Dim_Programa-nucleo_pregrado] PASSED [ 22%]
+backend/tests/test_historico.py::test_query_builder_creates_yearly_global_trend_pipeline PASSED [ 23%]
+backend/tests/test_historico.py::test_historical_filter_values_are_normalized_for_indexed_fields PASSED [ 25%]
+backend/tests/test_historico.py::test_document_builder_copies_normalized_dashboard_filter_values PASSED [ 26%]
+backend/tests/test_historico.py::test_etl_indexes_every_denormalized_dashboard_filter PASSED [ 28%]
+backend/tests/test_historico.py::test_global_trend_groups_by_denormalized_year_without_lookups PASSED [ 30%]
+backend/tests/test_historico.py::test_period_foreign_key_filter_runs_before_dimension_lookups PASSED [ 31%]
+backend/tests/test_historico.py::test_calcular_historico_aplica_filtros_y_formatea_puntos PASSED [ 33%]
+backend/tests/test_historico.py::test_filter_year_endpoint_returns_distinct_years PASSED [ 34%]
+backend/tests/test_historico.py::test_query_builder_groups_global_score_by_department PASSED [ 36%]
+backend/tests/test_historico.py::test_department_distribution_normalizes_names_and_ignores_foreign_places PASSED [ 38%]
+backend/tests/test_historico.py::test_query_builder_groups_global_score_by_student_stratum PASSED [ 39%]
+backend/tests/test_historico.py::test_calcular_desempeno_por_estrato_normaliza_y_ignora_fuera_de_rango PASSED [ 41%]
+backend/tests/test_historico.py::test_comparativo_calcula_ies_y_grupo_nacional_con_filtros_correctos PASSED [ 42%]
+backend/tests/test_historico.py::test_query_builder_creates_official_institution_top_and_bottom_pipeline PASSED [ 44%]
+backend/tests/test_historico.py::test_query_builder_rejects_unknown_institution_type PASSED [ 46%]
+backend/tests/test_historico.py::test_calcular_ranking_instituciones_formats_both_rankings PASSED [ 47%]
+backend/tests/test_kpi_cobertura.py::test_calcular_kpi_cobertura_calcula_total_y_porcentaje PASSED [ 49%]
+backend/tests/test_kpi_cobertura.py::test_calcular_kpi_cobertura_con_filtro_estudiante_usa_dim_estudiante PASSED [ 50%]
+backend/tests/test_kpi_cobertura.py::test_calcular_kpi_cobertura_con_estrato_usa_dim_estudiante PASSED [ 52%]
+backend/tests/test_kpi_cobertura.py::test_calcular_kpi_cobertura_con_filtro_de_hecho_agrupa_ids_antes_del_lookup PASSED [ 53%]
+backend/tests/test_kpi_cobertura.py::test_calcular_kpi_cobertura_con_filtro_mixto_proyecta_campos_estudiante PASSED [ 55%]
+backend/tests/test_kpi_cobertura.py::test_calcular_kpi_cobertura_sin_datos_devuelve_ceros PASSED [ 57%]
+backend/tests/test_kpi_cobertura.py::test_calcular_kpi_cobertura_unifica_variantes_de_sin_estrato PASSED [ 58%]
+backend/tests/test_kpi_cobertura.py::test_route_kpi_cobertura_delega_en_controller PASSED [ 60%]
+backend/tests/test_kpi_cobertura.py::test_endpoint_kpi_cobertura_requiere_autenticacion PASSED [ 61%]
+backend/tests/test_kpi_controller.py::test_clasificar_desempeno_respeta_los_limites_icfes PASSED [ 63%]
+backend/tests/test_kpi_controller.py::test_calcular_kpi_competencias_agrega_indicadores PASSED [ 65%]
+backend/tests/test_kpi_controller.py::test_kpi_por_periodo_filtra_hechos_por_fk_indexada PASSED [ 66%]
+backend/tests/test_kpi_ingles.py::test_calcular_kpi_ingles_devuelve_distribucion_y_porcentajes FAILED [ 68%]
+backend/tests/test_kpi_ingles.py::test_calcular_kpi_ingles_sin_datos_devuelve_ceros PASSED [ 69%]
+backend/tests/test_kpi_ingles.py::test_calcular_kpi_ingles_normaliza_variantes_y_omite_nulos FAILED [ 71%]
+backend/tests/test_kpi_ingles.py::test_calcular_kpi_ingles_porcentaje_b1_bplus_incluye_b2 FAILED [ 73%]
+backend/tests/test_kpi_ingles.py::test_pipeline_ingles_usa_lookups_solo_cuando_son_necesarios PASSED [ 74%]
+backend/tests/test_modelo_importancia.py::test_calcular_importancia_ordena_ranking_descendente PASSED [ 76%]
+backend/tests/test_modelo_importancia.py::test_limpiar_nombre_feature_quita_prefijos_y_reemplaza_guiones_bajos PASSED [ 77%]
+backend/tests/test_modelo_importancia.py::test_importancia_maneja_errores_del_modelo PASSED [ 79%]
+backend/tests/test_modelo_importancia.py::test_endpoint_modelo_importancia_requiere_autenticacion PASSED [ 80%]
+backend/tests/test_modelo_importancia.py::test_top_variable_coincide_con_el_primer_ranking PASSED [ 82%]
+backend/tests/test_prediccion_probabilidad.py::test_probabilidad_es_porcentual_y_limita_el_resultado PASSED [ 84%]
+backend/tests/test_prediccion_probabilidad.py::test_probabilidad_supera_media_aumenta_con_el_puntaje PASSED [ 85%]
+backend/tests/test_prediccion_probabilidad.py::test_riesgo_quintil_inferior_disminuye_al_subir_el_puntaje PASSED [ 87%]
+backend/tests/test_prediccion_probabilidad.py::test_clasificar_riesgo_devuelve_niveles_cuantitativos PASSED [ 88%]
+backend/tests/test_proyeccion_crecimiento.py::test_promedio_movil_proyecta_promedio_de_los_ultimos_tres PASSED [ 90%]
+backend/tests/test_proyeccion_crecimiento.py::test_regresion_lineal_proyecta_el_siguiente_valor PASSED [ 92%]
+backend/tests/test_proyeccion_crecimiento.py::test_siguiente_periodo_de_20226_es_20231 PASSED [ 93%]
+backend/tests/test_proyeccion_crecimiento.py::test_promedio_movil_requiere_al_menos_tres_periodos PASSED [ 95%]
+backend/tests/test_proyeccion_crecimiento.py::test_endpoint_proyeccion_requiere_autenticacion PASSED [ 96%]
+backend/tests/test_salud_bd.py::test_medir_consultas_ejecuta_cinco_consultas_y_promedia PASSED [ 98%]
+backend/tests/test_salud_bd_mvc.py::test_route_salud_bd_delega_en_controller PASSED [100%]
+
+=================================== FAILURES ===================================
+_________ test_calcular_kpi_ingles_devuelve_distribucion_y_porcentajes _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c0e9d7bd7f0>
+
+    def test_calcular_kpi_ingles_devuelve_distribucion_y_porcentajes(
+        monkeypatch,
+    ) -> None:
+        _mock_agregacion(
+            monkeypatch,
+            [
+                {"_id": "-A1", "total": 30},
+                {"_id": "A1", "total": 20},
+                {"_id": "A2", "total": 50},
+                {"_id": "B1", "total": 100},
+                {"_id": "B2", "total": 50},
+            ],
+        )
+    
+        resultado = kpi_controller.calcular_kpi_ingles({})
+    
+>       assert resultado == {
+            "total_registros": 250,
+            "distribucion": {
+                "-A1": 30,
+                "A1": 20,
+                "A2": 50,
+                "B1": 100,
+                "B2": 50,
+            },
+            "porcentajes": {
+                "-A1": 12.0,
+                "A1": 8.0,
+                "A2": 20.0,
+                "B1": 40.0,
+                "B2": 20.0,
+            },
+            "porcentaje_b1_bplus": 60.0,
+        }
+E       AssertionError: assert {'total_regis..._bplus': 40.0} == {'total_regis..._bplus': 60.0}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'porcentaje_b1_bplus': 40.0} != {'porcentaje_b1_bplus': 60.0}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+backend/tests/test_kpi_ingles.py:48: AssertionError
+__________ test_calcular_kpi_ingles_normaliza_variantes_y_omite_nulos __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c0e9d7bc530>
+
+    def test_calcular_kpi_ingles_normaliza_variantes_y_omite_nulos(
+        monkeypatch,
+    ) -> None:
+        _mock_agregacion(
+            monkeypatch,
+            [
+                {"_id": "b1", "total": 10},
+                {"_id": "B2", "total": 5},
+                {"_id": "a1", "total": 5},
+                {"_id": "-a1", "total": 10},
+                {"_id": "a2", "total": 10},
+                {"_id": None, "total": 999},
+            ],
+        )
+    
+        resultado = kpi_controller.calcular_kpi_ingles({})
+    
+        assert resultado["total_registros"] == 40
+        assert resultado["distribucion"] == {
+            "-A1": 10,
+            "A1": 5,
+            "A2": 10,
+            "B1": 10,
+            "B2": 5,
+        }
+        assert resultado["porcentajes"] == {
+            "-A1": 25.0,
+            "A1": 12.5,
+            "A2": 25.0,
+            "B1": 25.0,
+            "B2": 12.5,
+        }
+>       assert resultado["porcentaje_b1_bplus"] == 37.5
+E       assert 25.0 == 37.5
+
+backend/tests/test_kpi_ingles.py:113: AssertionError
+___________ test_calcular_kpi_ingles_porcentaje_b1_bplus_incluye_b2 ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c0e9d7bed80>
+
+    def test_calcular_kpi_ingles_porcentaje_b1_bplus_incluye_b2(
+        monkeypatch,
+    ) -> None:
+        _mock_agregacion(
+            monkeypatch,
+            [
+                {"_id": "A1", "total": 75},
+                {"_id": "B2", "total": 25},
+            ],
+        )
+    
+        resultado = kpi_controller.calcular_kpi_ingles({})
+    
+        assert resultado["total_registros"] == 100
+        assert resultado["distribucion"]["B2"] == 25
+>       assert resultado["porcentaje_b1_bplus"] == 25.0
+E       assert 0.0 == 25.0
+
+backend/tests/test_kpi_ingles.py:131: AssertionError
+=============================== warnings summary ===============================
+venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /home/diegotolosa/SemestreActual/Tecnicas de Pruebas de Software/ProyectoFinal/proyecto-BI-pruebas-de-software/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED backend/tests/test_kpi_ingles.py::test_calcular_kpi_ingles_devuelve_distribucion_y_porcentajes
+FAILED backend/tests/test_kpi_ingles.py::test_calcular_kpi_ingles_normaliza_variantes_y_omite_nulos
+FAILED backend/tests/test_kpi_ingles.py::test_calcular_kpi_ingles_porcentaje_b1_bplus_incluye_b2
+=================== 3 failed, 60 passed, 1 warning in 1.30s ====================

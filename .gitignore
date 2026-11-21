@@ -10,3 +10,5 @@ frontend/dist/
 data/test_saber_pro.csv
 .vscode/
 .neon
+.coverage
+htmlcov/

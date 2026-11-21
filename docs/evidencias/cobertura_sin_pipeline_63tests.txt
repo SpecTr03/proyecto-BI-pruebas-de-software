@@ -1,0 +1,76 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/diegotolosa/SemestreActual/Tecnicas de Pruebas de Software/ProyectoFinal/proyecto-BI-pruebas-de-software
+plugins: cov-7.1.0, anyio-4.16.0
+collected 63 items
+
+backend/tests/test_filtros_mvc.py ..............                         [ 22%]
+backend/tests/test_historico.py ................                         [ 47%]
+backend/tests/test_kpi_cobertura.py .........                            [ 61%]
+backend/tests/test_kpi_controller.py ...                                 [ 66%]
+backend/tests/test_kpi_ingles.py .....                                   [ 74%]
+backend/tests/test_modelo_importancia.py .....                           [ 82%]
+backend/tests/test_prediccion_probabilidad.py ....                       [ 88%]
+backend/tests/test_proyeccion_crecimiento.py .....                       [ 96%]
+backend/tests/test_salud_bd.py .                                         [ 98%]
+backend/tests/test_salud_bd_mvc.py .                                     [100%]
+
+=============================== warnings summary ===============================
+venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /home/diegotolosa/SemestreActual/Tecnicas de Pruebas de Software/ProyectoFinal/proyecto-BI-pruebas-de-software/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.3-final-0 ________________
+
+Name                                                 Stmts   Miss  Cover   Missing
+----------------------------------------------------------------------------------
+backend/app/__init__.py                                  0      0   100%
+backend/app/auth.py                                     77     39    49%   40-43, 48-51, 55-59, 64-75, 83-92, 96-114, 133-146, 159
+backend/app/builders/__init__.py                         2      0   100%
+backend/app/builders/query_builder.py                  217     44    80%   131-136, 388-392, 423-427, 444-469, 493, 498-499, 505-506, 548, 551-552, 604, 607-608, 623, 666, 669-670, 719, 721, 724-725, 730, 733, 824
+backend/app/constants.py                                20      5    75%   31, 35, 44, 48, 51
+backend/app/controllers/__init__.py                      0      0   100%
+backend/app/controllers/comparativo_controller.py       12      1    92%   17
+backend/app/controllers/distribucion_controller.py      26      1    96%   66
+backend/app/controllers/estrato_controller.py           29      0   100%
+backend/app/controllers/filtros_controller.py           26     17    35%   33-63
+backend/app/controllers/historico_controller.py         16      1    94%   42
+backend/app/controllers/kpi_controller.py              246     58    76%   64-67, 75, 82, 122, 173, 238, 267-271, 283-291, 305, 318, 344-366, 379-381, 387, 413-438, 468, 478-480, 483, 506-509, 562, 695
+backend/app/controllers/modelo_controller.py            54     10    81%   59-70, 106, 112-113, 118
+backend/app/controllers/prediccion_controller.py       147     95    35%   54-68, 82-98, 107-110, 115-118, 127-133, 138-169, 182, 186, 195-200, 211, 214, 244-308
+backend/app/controllers/proyeccion_controller.py        65     19    71%   28-29, 67-84, 93, 112, 131, 138, 161, 168
+backend/app/controllers/ranking_controller.py           20      1    95%   27
+backend/app/controllers/salud_bd_controller.py          44     20    55%   33, 41, 70-74, 96-134
+backend/app/database.py                                 76     36    53%   61, 65, 78, 89-117, 121, 130-135, 142-147, 155-158
+backend/app/main.py                                     49     49     0%   10-102
+backend/app/models/__init__.py                           9      0   100%
+backend/app/models/auth.py                              16     16     0%   3-25
+backend/app/models/filtro.py                             4      0   100%
+backend/app/models/grafica.py                           36      0   100%
+backend/app/models/health.py                             4      0   100%
+backend/app/models/kpi.py                               30      0   100%
+backend/app/models/modelo.py                            10      0   100%
+backend/app/models/prediccion.py                        22      0   100%
+backend/app/models/proyeccion.py                        11      0   100%
+backend/app/models/salud.py                             10      0   100%
+backend/app/models/users.py                             20     20     0%   3-31
+backend/app/neon_database.py                            54     37    31%   21-28, 31-36, 40-56, 62-78, 82-97, 109-130
+backend/app/routes/__init__.py                           0      0   100%
+backend/app/routes/auth.py                              58     58     0%   3-161
+backend/app/routes/filtros.py                           50      0   100%
+backend/app/routes/graficas.py                          27     27     0%   3-111
+backend/app/routes/health.py                             9      9     0%   3-32
+backend/app/routes/kpis.py                              24      6    75%   90-108, 132, 150, 170, 204
+backend/app/routes/modelo.py                            23      4    83%   63-70
+backend/app/routes/neon.py                               8      8     0%   3-22
+backend/app/routes/prediccion.py                        19     19     0%   3-62
+backend/app/routes/proyeccion.py                        14      5    64%   45-53
+backend/app/routes/salud_bd.py                           8      0   100%
+backend/app/routes/users.py                             55     55     0%   3-130
+backend/app/services/__init__.py                         0      0   100%
+backend/app/services/dashboard_summaries.py             28     16    43%   33-37, 45-77
+----------------------------------------------------------------------------------
+TOTAL                                                 1675    676    60%
+======================== 63 passed, 1 warning in 2.79s =========================
