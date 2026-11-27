@@ -20,7 +20,7 @@ router = APIRouter(
 @router.get(
     "/puntaje-global",
     response_model=ProyeccionPuntajeGlobalResponse,
-    summary="Proyección del puntaje global para el siguiente periodo",
+    summary="Proyección temporal del puntaje global",
     responses={
         400: {"description": "Histórico insuficiente para la proyección"},
         503: {"description": "MongoDB no disponible o error de consulta"},

@@ -13,6 +13,13 @@ export interface ProjectedGlobalScore {
   }
   metodo: string
   periodos_analizados: number
+  serie_historica: Array<{ periodo: string; promedio: number }>
+  serie_proyectada: Array<{
+    periodo: string
+    puntaje_estimado: number
+    limite_inferior: number
+    limite_superior: number
+  }>
 }
 
 export async function getProjectedGlobalScore(

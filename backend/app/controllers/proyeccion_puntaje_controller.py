@@ -50,7 +50,10 @@ def _intervalo_confianza_regresion(
     pendiente, intercepto = np.polyfit(indices, valores, 1)
     residuos = valores - (pendiente * indices + intercepto)
     grados_libertad = cantidad - 2
-    error_residual = float(np.sqrt(np.sum(residuos**2) / grados_libertad))
+    error_residual = max(
+        1.0,
+        float(np.sqrt(np.sum(residuos**2) / grados_libertad)),
+    )
     suma_cuadrados = float(np.sum((indices - np.mean(indices)) ** 2))
     error_estimacion = error_residual * float(
         np.sqrt((1 / cantidad) + ((cantidad - np.mean(indices)) ** 2 / suma_cuadrados))
@@ -85,6 +88,76 @@ def calcular_proyeccion_puntaje_global() -> dict[str, Any]:
         estimacion,
     )
 
+    historico_anual = [
+        item
+        for item in historico
+        if len(str(item["periodo"]).strip()) == 4
+    ][-5:]
+    serie_historica = [
+        {
+            "periodo": str(item["periodo"]),
+            "promedio": round(float(item["promedio"]), 2),
+        }
+        for item in historico_anual
+    ]
+
+    serie_proyectada: list[dict[str, Any]] = []
+    if len(serie_historica) >= 3:
+        valores_anuales = np.array(
+            [float(item["promedio"]) for item in serie_historica],
+            dtype=float,
+        )
+        indices = np.arange(len(valores_anuales), dtype=float)
+        pendiente, intercepto = np.polyfit(indices, valores_anuales, 1)
+        residuos = valores_anuales - (pendiente * indices + intercepto)
+        grados_libertad = len(valores_anuales) - 2
+        error_residual = max(
+            1.0,
+            float(np.sqrt(np.sum(residuos**2) / grados_libertad)),
+        )
+        suma_cuadrados = float(
+            np.sum((indices - np.mean(indices)) ** 2)
+        )
+        valor_critico = float(t.ppf(0.975, grados_libertad))
+        ultimo_anio = int(serie_historica[-1]["periodo"])
+
+        for horizonte in range(1, 4):
+            indice_futuro = len(valores_anuales) - 1 + horizonte
+            estimacion_futura = float(
+                max(
+                    PUNTAJE_MINIMO,
+                    min(
+                        PUNTAJE_MAXIMO,
+                        pendiente * indice_futuro + intercepto,
+                    ),
+                )
+            )
+            error_estimacion = error_residual * float(
+                np.sqrt(
+                    1
+                    + (1 / len(valores_anuales))
+                    + (
+                        (indice_futuro - np.mean(indices)) ** 2
+                        / suma_cuadrados
+                    )
+                )
+            )
+            margen_error = valor_critico * error_estimacion
+            serie_proyectada.append(
+                {
+                    "periodo": str(ultimo_anio + horizonte),
+                    "puntaje_estimado": round(estimacion_futura, 2),
+                    "limite_inferior": round(
+                        max(PUNTAJE_MINIMO, estimacion_futura - margen_error),
+                        2,
+                    ),
+                    "limite_superior": round(
+                        min(PUNTAJE_MAXIMO, estimacion_futura + margen_error),
+                        2,
+                    ),
+                }
+            )
+
     return {
         "periodo_actual": periodos[-1],
         "periodo_proyectado": _siguiente_periodo(periodos[-1]),
@@ -96,4 +169,8 @@ def calcular_proyeccion_puntaje_global() -> dict[str, Any]:
         },
         "metodo": "regresion_lineal",
         "periodos_analizados": len(historico),
+        "serie_historica": serie_historica,
+        "historico": serie_historica,
+        "serie_proyectada": serie_proyectada,
+        "proyecciones": serie_proyectada,
     }

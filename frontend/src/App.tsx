@@ -1443,12 +1443,61 @@ function GlobalScoreProjection() {
     return () => controller.abort()
   }, [])
 
-  const interval = projection?.intervalo_confianza
-  const intervalStart = interval ? (interval.limite_inferior / 300) * 100 : 0
-  const intervalWidth = interval
-    ? ((interval.limite_superior - interval.limite_inferior) / 300) * 100
-    : 0
-  const estimatePosition = projection ? (projection.puntaje_estimado / 300) * 100 : 0
+  const historical = projection?.serie_historica ?? []
+  const projected = projection?.serie_proyectada ?? []
+  const chartWidth = 760
+  const chartHeight = 340
+  const left = 54
+  const right = 18
+  const top = 24
+  const bottom = 44
+  const chartPlotWidth = chartWidth - left - right
+  const chartPlotHeight = chartHeight - top - bottom
+  const allValues = [
+    ...historical.map((point) => point.promedio),
+    ...projected.flatMap((point) => [point.limite_inferior, point.limite_superior]),
+  ]
+  const rawMinimum = allValues.length ? Math.min(...allValues) : 0
+  const rawMaximum = allValues.length ? Math.max(...allValues) : 300
+  const padding = Math.max(5, (rawMaximum - rawMinimum) * 0.12)
+  const minimum = Math.max(0, rawMinimum - padding)
+  const maximum = Math.min(300, rawMaximum + padding)
+  const valueRange = maximum - minimum || 1
+  const axisPoints = [...historical, ...projected]
+  const xPosition = (index: number) =>
+    axisPoints.length <= 1
+      ? left + chartPlotWidth / 2
+      : left + (index * chartPlotWidth) / (axisPoints.length - 1)
+  const yPosition = (value: number) =>
+    top + chartPlotHeight - ((value - minimum) / valueRange) * chartPlotHeight
+  const historicalPoints = historical.map((point, index) => ({
+    ...point,
+    x: xPosition(index),
+    y: yPosition(point.promedio),
+  }))
+  const projectedPoints = projected.map((point, index) => ({
+    ...point,
+    x: xPosition(historical.length + index),
+    y: yPosition(point.puntaje_estimado),
+  }))
+  const connectionPoint = historicalPoints[historicalPoints.length - 1]
+  const projectedLinePoints = connectionPoint
+    ? [connectionPoint, ...projectedPoints]
+    : projectedPoints
+  const projectedLinePath = projectedLinePoints
+    .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
+    .join(' ')
+  const historicalLinePath = historicalPoints
+    .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
+    .join(' ')
+  const areaPath = connectionPoint && projectedPoints.length
+    ? [
+        `M ${connectionPoint.x} ${yPosition(connectionPoint.promedio)}`,
+        ...projectedPoints.map((point) => `L ${point.x} ${yPosition(point.limite_superior)}`),
+        ...projectedPoints.slice().reverse().map((point) => `L ${point.x} ${yPosition(point.limite_inferior)}`),
+        `L ${connectionPoint.x} ${yPosition(connectionPoint.promedio)} Z`,
+      ].join(' ')
+    : ''
 
   return (
     <section className="projected-score" aria-labelledby="projected-score-title">
@@ -1464,43 +1513,73 @@ function GlobalScoreProjection() {
         <p className="projected-score-message is-error" role="alert">{error}</p>
       ) : loading ? (
         <p className="projected-score-message" role="status">Calculando la proyección...</p>
-      ) : projection && interval ? (
-        <div className="projected-score-result" aria-live="polite">
-          <div className="projected-score-estimate">
-            <span>Estimación puntual</span>
-            <strong>{projection.puntaje_estimado.toFixed(2)}</strong>
-            <small>puntos para {projection.periodo_proyectado}</small>
-          </div>
-          <div className="projected-score-range">
-            <div className="projected-score-range-heading">
-              <span>Intervalo de confianza del {Math.round(interval.nivel * 100)}%</span>
-              <strong>
-                {interval.limite_inferior.toFixed(2)}
-                <span> a </span>
-                {interval.limite_superior.toFixed(2)}
-              </strong>
+      ) : projection ? (
+        <>
+          <div className="projected-score-summary" aria-live="polite">
+            <div>
+              <span>Estimación {projected.at(-1)?.periodo ?? projection.periodo_proyectado}</span>
+              <strong>{(projected.at(-1)?.puntaje_estimado ?? projection.puntaje_estimado).toFixed(2)}</strong>
             </div>
-            <div
-              className="projected-score-scale"
-              role="img"
-              aria-label={`Estimación ${projection.puntaje_estimado.toFixed(2)} puntos; intervalo entre ${interval.limite_inferior.toFixed(2)} y ${interval.limite_superior.toFixed(2)}, escala de 0 a 300`}
-            >
-              <span
-                className="projected-score-interval"
-                style={{ left: `${intervalStart}%`, width: `${intervalWidth}%` }}
-              />
-              <span
-                className="projected-score-marker"
-                style={{ left: `${estimatePosition}%` }}
-              />
-            </div>
-            <div className="projected-score-scale-labels"><span>0</span><span>300 puntos</span></div>
             <p>
-              Periodo de referencia: {projection.periodo_actual}.
-              {' '}Basado en {projection.periodos_analizados} periodos históricos.
+              Intervalo 2025:{' '}
+              {projected.at(-1)?.limite_inferior.toFixed(2) ?? projection.intervalo_confianza.limite_inferior.toFixed(2)}
+              {' a '}
+              {projected.at(-1)?.limite_superior.toFixed(2) ?? projection.intervalo_confianza.limite_superior.toFixed(2)}
             </p>
           </div>
-        </div>
+          <div className="projected-chart-wrap">
+            <div className="projected-chart-legend" aria-label="Leyenda del gráfico">
+              <span><i className="legend-historic" /> Histórico 2018–2022</span>
+              <span><i className="legend-projection" /> Proyección 2023–2025</span>
+              <span><i className="legend-margin" /> Margen de error</span>
+            </div>
+            {historical.length > 0 && projected.length > 0 ? (
+              <svg
+                className="projected-chart"
+                viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                role="img"
+                aria-label="Serie histórica continua y proyección discontinua con margen de error"
+              >
+                {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+                  const y = top + chartPlotHeight * fraction
+                  const value = maximum - valueRange * fraction
+                  return (
+                    <g key={fraction}>
+                      <line x1={left} x2={chartWidth - right} y1={y} y2={y} className="projected-gridline" />
+                      <text x={left - 10} y={y + 4} textAnchor="end" className="projected-axis-label">
+                        {value.toFixed(0)}
+                      </text>
+                    </g>
+                  )
+                })}
+                {areaPath && <path d={areaPath} className="projected-margin" />}
+                <path d={historicalLinePath} className="projected-historical-line" />
+                <path d={projectedLinePath} className="projected-projection-line" />
+                {historicalPoints.map((point) => (
+                  <g key={point.periodo}>
+                    <circle cx={point.x} cy={point.y} r="5" className="projected-historical-point">
+                      <title>{`${point.periodo}: ${point.promedio.toFixed(2)} puntos históricos`}</title>
+                    </circle>
+                    <text x={point.x} y={chartHeight - 12} textAnchor="middle" className="projected-axis-label">{point.periodo}</text>
+                  </g>
+                ))}
+                {projectedPoints.map((point) => (
+                  <g key={point.periodo}>
+                    <rect x={point.x - 4} y={point.y - 4} width="8" height="8" rx="1" className="projected-future-point">
+                      <title>{`${point.periodo}: ${point.puntaje_estimado.toFixed(2)} puntos; intervalo ${point.limite_inferior.toFixed(2)}–${point.limite_superior.toFixed(2)}`}</title>
+                    </rect>
+                    <text x={point.x} y={chartHeight - 12} textAnchor="middle" className="projected-axis-label">{point.periodo}</text>
+                  </g>
+                ))}
+              </svg>
+            ) : (
+              <p className="projected-score-message" role="status">No hay suficientes datos para construir la serie temporal.</p>
+            )}
+          </div>
+          <p className="projected-score-reference">
+            Periodo de referencia: {projection.periodo_actual}. Basado en {projection.periodos_analizados} periodos históricos.
+          </p>
+        </>
       ) : null}
     </section>
   )

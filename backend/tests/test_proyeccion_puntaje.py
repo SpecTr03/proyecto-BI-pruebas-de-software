@@ -63,6 +63,38 @@ def test_proyeccion_requiere_tres_periodos(monkeypatch) -> None:
         proyeccion_puntaje_controller.calcular_proyeccion_puntaje_global()
 
 
+def test_proyeccion_construye_serie_2023_a_2025(monkeypatch) -> None:
+    monkeypatch.setattr(
+        proyeccion_puntaje_controller,
+        "obtener_historico",
+        lambda: [
+            {"periodo": "2018", "promedio": 140.0},
+            {"periodo": "2019", "promedio": 145.0},
+            {"periodo": "2020", "promedio": 150.0},
+            {"periodo": "2021", "promedio": 155.0},
+            {"periodo": "2022", "promedio": 160.0},
+        ],
+    )
+
+    resultado = proyeccion_puntaje_controller.calcular_proyeccion_puntaje_global()
+
+    assert [p["periodo"] for p in resultado["serie_historica"]] == [
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+    ]
+    assert [p["periodo"] for p in resultado["serie_proyectada"]] == [
+        "2023",
+        "2024",
+        "2025",
+    ]
+    for punto in resultado["serie_proyectada"]:
+        assert punto["limite_inferior"] < punto["puntaje_estimado"]
+        assert punto["limite_superior"] > punto["puntaje_estimado"]
+
+
 def test_endpoint_requiere_autenticacion() -> None:
     app = FastAPI()
     app.include_router(proyeccion_routes.router, prefix="/api")
