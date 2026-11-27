@@ -37,6 +37,10 @@ import {
   type PredictionResult,
   type PredictionFilterOptions,
 } from './services/predictionApi'
+import {
+  getProjectedGlobalScore,
+  type ProjectedGlobalScore,
+} from './services/projectedScoreApi'
 import type { AuthSession, UserRole } from './types'
 
 function BrandMark() {
@@ -134,6 +138,7 @@ const roleMenu: Record<UserRole, Array<{ id: string; label: string; icon: React.
     { id: 'overview', label: 'Resumen', icon: <FiActivity /> },
     { id: 'distributions', label: 'Distribuciones', icon: <FiPieChart /> },
     { id: 'predictions', label: 'Predicciones', icon: <FiTrendingUp /> },
+    { id: 'global-projection', label: 'Puntaje proyectado', icon: <FiActivity /> },
     { id: 'reports', label: 'Reportes de estudio', icon: <FiFileText /> },
   ],
 }
@@ -1417,6 +1422,90 @@ function ProbabilityPrediction() {
   )
 }
 
+function GlobalScoreProjection() {
+  const [projection, setProjection] = useState<ProjectedGlobalScore | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getProjectedGlobalScore(controller.signal)
+      .then(setProjection)
+      .catch((reason: unknown) => {
+        if (!(reason instanceof DOMException && reason.name === 'AbortError')) {
+          setError(reason instanceof Error ? reason.message : 'No fue posible calcular la proyección.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [])
+
+  const interval = projection?.intervalo_confianza
+  const intervalStart = interval ? (interval.limite_inferior / 300) * 100 : 0
+  const intervalWidth = interval
+    ? ((interval.limite_superior - interval.limite_inferior) / 300) * 100
+    : 0
+  const estimatePosition = projection ? (projection.puntaje_estimado / 300) * 100 : 0
+
+  return (
+    <section className="projected-score" aria-labelledby="projected-score-title">
+      <header className="projected-score-heading">
+        <div>
+          <p className="eyebrow">Estimación institucional</p>
+          <h2 id="projected-score-title">Puntaje global del próximo periodo</h2>
+          <p>Promedio Saber Pro proyectado para orientar las metas de acreditación.</p>
+        </div>
+      </header>
+
+      {error ? (
+        <p className="projected-score-message is-error" role="alert">{error}</p>
+      ) : loading ? (
+        <p className="projected-score-message" role="status">Calculando la proyección...</p>
+      ) : projection && interval ? (
+        <div className="projected-score-result" aria-live="polite">
+          <div className="projected-score-estimate">
+            <span>Estimación puntual</span>
+            <strong>{projection.puntaje_estimado.toFixed(2)}</strong>
+            <small>puntos para {projection.periodo_proyectado}</small>
+          </div>
+          <div className="projected-score-range">
+            <div className="projected-score-range-heading">
+              <span>Intervalo de confianza del {Math.round(interval.nivel * 100)}%</span>
+              <strong>
+                {interval.limite_inferior.toFixed(2)}
+                <span> a </span>
+                {interval.limite_superior.toFixed(2)}
+              </strong>
+            </div>
+            <div
+              className="projected-score-scale"
+              role="img"
+              aria-label={`Estimación ${projection.puntaje_estimado.toFixed(2)} puntos; intervalo entre ${interval.limite_inferior.toFixed(2)} y ${interval.limite_superior.toFixed(2)}, escala de 0 a 300`}
+            >
+              <span
+                className="projected-score-interval"
+                style={{ left: `${intervalStart}%`, width: `${intervalWidth}%` }}
+              />
+              <span
+                className="projected-score-marker"
+                style={{ left: `${estimatePosition}%` }}
+              />
+            </div>
+            <div className="projected-score-scale-labels"><span>0</span><span>300 puntos</span></div>
+            <p>
+              Periodo de referencia: {projection.periodo_actual}.
+              {' '}Basado en {projection.periodos_analizados} periodos históricos.
+            </p>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
 function ProtectedRoute({ session, children }: { session: AuthSession | null; children: React.ReactNode }) {
   const location = useLocation()
   return session && authHeaders().Authorization ? children : <Navigate to="/login" replace state={{ from: location }} />
@@ -1553,6 +1642,8 @@ function Dashboard({ session, onLogout }: { session: AuthSession; onLogout: () =
             <KpiWorkspace activeView={activeKpiView} onSelectView={setActiveKpiView} />
           ) : activeView === 'predictions' ? (
             <ProbabilityPrediction />
+          ) : activeView === 'global-projection' ? (
+            <GlobalScoreProjection />
           ) : (
             <>
               <div className="signal-card">

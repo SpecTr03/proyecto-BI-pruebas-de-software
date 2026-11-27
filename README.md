@@ -962,6 +962,41 @@ Requiere el permiso `dashboard:read` y no acepta parámetros ni filtros. Devuelv
 }
 ```
 
+### HU24: Puntuación Global Proyectada al Próximo Periodo
+
+**Endpoint independiente de HU25:** `GET /api/proyeccion/puntaje-global`
+
+Requiere el permiso `dashboard:read`. Usa los promedios globales por periodo
+consultados desde MongoDB y estima el puntaje siguiente con una regresión
+lineal por mínimos cuadrados. Devuelve la estimación puntual y un intervalo
+de confianza del 95% para la media estimada, calculado con la distribución
+t de Student. La escala del puntaje y del intervalo se limita a 0–300.
+
+El endpoint admite periodos anuales (`2018 → 2019`) y semestrales
+(`20226 → 20231`). Se requieren al menos tres periodos con datos para estimar
+la regresión y su intervalo. La vista **Puntaje proyectado** está disponible
+en el menú del perfil Investigador.
+
+**Ejemplo de respuesta:**
+
+```json
+{
+  "periodo_actual": "20226",
+  "periodo_proyectado": "20231",
+  "puntaje_estimado": 152.45,
+  "intervalo_confianza": {
+    "nivel": 0.95,
+    "limite_inferior": 140.21,
+    "limite_superior": 164.69
+  },
+  "metodo": "regresion_lineal",
+  "periodos_analizados": 12
+}
+```
+
+Esta ruta es específica para HU24. HU25 mantiene su endpoint
+`GET /api/proyeccion/crecimiento` y su respuesta de tasa porcentual.
+
 ### HU-25: Proyección de Crecimiento
 
 **Endpoint:** `GET /api/proyeccion/crecimiento`
