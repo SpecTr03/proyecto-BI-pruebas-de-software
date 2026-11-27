@@ -32,10 +32,11 @@ import {
 } from './services/usersApi'
 import {
   listPredictionFilterOptions,
-  predictPerformance,
+  predictScenarioProfiles,
   type PredictionInput,
   type PredictionResult,
   type PredictionFilterOptions,
+  type ScenarioPredictionResult,
 } from './services/predictionApi'
 import {
   getProjectedGlobalScore,
@@ -1281,8 +1282,8 @@ const INITIAL_PREDICTION_PROFILE: PredictionInput = {
   estrato: 'Estrato 2',
   educacion_padre: 'Educación profesional completa',
   educacion_madre: 'Educación profesional completa',
-  tiene_internet: 'Si',
-  tiene_computador: 'Si',
+  tiene_internet: 'No',
+  tiene_computador: 'No',
   caracter_academico: 'UNIVERSIDAD',
   metodo_programa: 'PRESENCIAL',
   depto_reside: 'VALLE',
@@ -1292,10 +1293,12 @@ const INITIAL_PREDICTION_PROFILE: PredictionInput = {
 function ProbabilityPrediction() {
   const [profile, setProfile] = useState<PredictionInput>(INITIAL_PREDICTION_PROFILE)
   const [result, setResult] = useState<PredictionResult | null>(null)
+  const [scenarioScores, setScenarioScores] = useState<ScenarioPredictionResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [optionsLoading, setOptionsLoading] = useState(true)
   const [options, setOptions] = useState<PredictionFilterOptions | null>(null)
+  const scenarioRequest = useRef<AbortController | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -1338,20 +1341,43 @@ function ProbabilityPrediction() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => () => {
+    const request = scenarioRequest.current
+    scenarioRequest.current = null
+    request?.abort()
+  }, [])
+
   function updateField(field: keyof PredictionInput, value: string) {
+    scenarioRequest.current?.abort()
+    scenarioRequest.current = null
     setProfile((current) => ({ ...current, [field]: value }))
+    setResult(null)
+    setScenarioScores(null)
+    setError('')
+    setLoading(false)
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    scenarioRequest.current?.abort()
+    const controller = new AbortController()
+    scenarioRequest.current = controller
     setLoading(true)
     setError('')
+    setResult(null)
+    setScenarioScores(null)
     try {
-      setResult(await predictPerformance(profile))
+      const scenarios = await predictScenarioProfiles(profile, controller.signal)
+      setResult(scenarios)
+      setScenarioScores(scenarios)
     } catch (reason) {
+      if (reason instanceof DOMException && reason.name === 'AbortError') return
       setError(reason instanceof Error ? reason.message : 'No fue posible calcular la probabilidad.')
     } finally {
-      setLoading(false)
+      if (scenarioRequest.current === controller) {
+        scenarioRequest.current = null
+        setLoading(false)
+      }
     }
   }
 
@@ -1380,7 +1406,7 @@ function ProbabilityPrediction() {
           <label>Departamento de residencia<select value={profile.depto_reside} onChange={(event) => updateField('depto_reside', event.target.value)} disabled={optionsLoading} required>{(options?.depto_reside ?? []).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
           <label>Departamento de la institución<select value={profile.depto_institucion} onChange={(event) => updateField('depto_institucion', event.target.value)} disabled={optionsLoading} required>{(options?.depto_institucion ?? []).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
           <button className="probability-submit" type="submit" disabled={loading || optionsLoading}>
-            {loading ? <><FiLoader className="export-spinner" /> Calculando...</> : <>Estimar probabilidades <FiArrowRight /></>}
+            {loading ? <><FiLoader className="export-spinner" /> Calculando...</> : <>Calcular perfil y escenarios <FiArrowRight /></>}
           </button>
         </form>
         <aside className="probability-result" aria-live="polite">
@@ -1418,6 +1444,152 @@ function ProbabilityPrediction() {
           )}
         </aside>
       </div>
+      <ScenarioSimulation scores={scenarioScores} profile={profile} />
+    </section>
+  )
+}
+
+function ScenarioSimulation({
+  scores,
+  profile,
+}: {
+  scores: ScenarioPredictionResult | null
+  profile: PredictionInput
+}) {
+  const [internetIncrease, setInternetIncrease] = useState(0)
+  const [computerIncrease, setComputerIncrease] = useState(0)
+  const internetAvailability = profile.tiene_internet.trim().toLocaleLowerCase()
+  const computerAvailability = profile.tiene_computador.trim().toLocaleLowerCase()
+  const internetAlreadyAvailable = internetAvailability === 'si' || internetAvailability === 'sí'
+  const computerAlreadyAvailable = computerAvailability === 'si' || computerAvailability === 'sí'
+  const internetShare = internetAlreadyAvailable ? 0 : internetIncrease / 100
+  const computerShare = computerAlreadyAvailable ? 0 : computerIncrease / 100
+  const simulatedScore = scores
+    ? scores.puntaje_base * (1 - internetShare) * (1 - computerShare)
+      + scores.puntaje_internet * internetShare * (1 - computerShare)
+      + scores.puntaje_computador * (1 - internetShare) * computerShare
+      + scores.puntaje_ambos * internetShare * computerShare
+    : 0
+  const scoreChange = scores ? simulatedScore - scores.puntaje_base : 0
+  const chartWidth = 560
+  const chartHeight = 280
+  const chartTop = 22
+  const chartBottom = 42
+  const chartLeft = 54
+  const chartRight = 18
+  const chartPlotHeight = chartHeight - chartTop - chartBottom
+  const scoreY = (value: number) => chartTop + chartPlotHeight * (1 - value / 300)
+  const bars = scores
+    ? [
+      { label: 'Perfil base', score: scores.puntaje_base, x: 150, className: 'scenario-bar--base' },
+      { label: 'Con inversión', score: simulatedScore, x: 350, className: 'scenario-bar--simulated' },
+    ]
+    : []
+
+  return (
+    <section className="scenario-simulation" aria-labelledby="scenario-title">
+      <header className="scenario-heading">
+        <div>
+          <p className="eyebrow">Laboratorio de escenarios</p>
+          <h3 id="scenario-title">¿Qué cambia si ampliamos el acceso?</h3>
+          <p>Ajusta la cobertura y compara el puntaje esperado para esta cohorte.</p>
+        </div>
+        {scores && (
+          <div className="scenario-impact" aria-live="polite">
+            <span>Variación esperada</span>
+            <strong>{scoreChange > 0 ? '+' : ''}{scoreChange.toFixed(1)} pts</strong>
+          </div>
+        )}
+      </header>
+      <div className="scenario-layout">
+        <div className="scenario-controls">
+          <label className="scenario-slider" htmlFor="internet-increase">
+            <span><span>Ampliación de internet</span><output>{internetAlreadyAvailable ? 'Ya disponible' : `${internetIncrease}%`}</output></span>
+            <input
+              id="internet-increase"
+              type="range"
+              min="0"
+              max="30"
+              step="1"
+              value={internetIncrease}
+              onChange={(event) => setInternetIncrease(Number(event.target.value))}
+              disabled={!scores || internetAlreadyAvailable}
+              aria-describedby="internet-increase-help"
+            />
+            <small id="internet-increase-help">
+              {internetAlreadyAvailable ? 'El perfil base ya cuenta con internet.' : 'Porcentaje de cohorte beneficiada (0-30%).'}
+            </small>
+          </label>
+          <label className="scenario-slider" htmlFor="computer-increase">
+            <span><span>Ampliación de computador</span><output>{computerAlreadyAvailable ? 'Ya disponible' : `${computerIncrease}%`}</output></span>
+            <input
+              id="computer-increase"
+              type="range"
+              min="0"
+              max="30"
+              step="1"
+              value={computerIncrease}
+              onChange={(event) => setComputerIncrease(Number(event.target.value))}
+              disabled={!scores || computerAlreadyAvailable}
+              aria-describedby="computer-increase-help"
+            />
+            <small id="computer-increase-help">
+              {computerAlreadyAvailable ? 'El perfil base ya cuenta con computador.' : 'Porcentaje de cohorte beneficiada (0-30%).'}
+            </small>
+          </label>
+          {!scores && <p className="scenario-prompt">Calcula el perfil para activar la simulación.</p>}
+        </div>
+        <div className="scenario-chart-wrap">
+          {scores ? (
+            <>
+              <div className="scenario-legend" aria-label="Leyenda del gráfico">
+                <span><i className="scenario-legend-base" /> Perfil base</span>
+                <span><i className="scenario-legend-simulated" /> Con inversión</span>
+                <span><i className="scenario-legend-reference" /> Media nacional</span>
+              </div>
+              <svg
+                className="scenario-chart"
+                viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                role="img"
+                aria-label={`Puntaje base ${scores.puntaje_base.toFixed(1)} y puntaje esperado simulado ${simulatedScore.toFixed(1)}, con media nacional de ${scores.media_nacional.toFixed(1)}.`}
+              >
+                {[0, 75, 150, 225, 300].map((score) => (
+                  <g key={score}>
+                    <line x1={chartLeft} x2={chartWidth - chartRight} y1={scoreY(score)} y2={scoreY(score)} className="scenario-gridline" />
+                    <text x={chartLeft - 10} y={scoreY(score) + 4} textAnchor="end" className="scenario-axis-label">{score}</text>
+                  </g>
+                ))}
+                <line
+                  x1={chartLeft}
+                  x2={chartWidth - chartRight}
+                  y1={scoreY(scores.media_nacional)}
+                  y2={scoreY(scores.media_nacional)}
+                  className="scenario-reference-line"
+                />
+                <text x={chartWidth - chartRight} y={scoreY(scores.media_nacional) - 7} textAnchor="end" className="scenario-reference-label">
+                  Media {scores.media_nacional.toFixed(0)}
+                </text>
+                {bars.map((bar) => {
+                  const y = scoreY(bar.score)
+                  const height = chartTop + chartPlotHeight - y
+                  return (
+                    <g key={bar.label}>
+                      <rect x={bar.x} y={y} width="76" height={height} className={bar.className} />
+                      <text x={bar.x + 38} y={y - 9} textAnchor="middle" className="scenario-value-label">{bar.score.toFixed(1)}</text>
+                      <text x={bar.x + 38} y={chartHeight - 15} textAnchor="middle" className="scenario-axis-label">{bar.label}</text>
+                    </g>
+                  )
+                })}
+              </svg>
+            </>
+          ) : (
+            <div className="scenario-empty"><FiSliders aria-hidden="true" /><p>El gráfico aparecerá al calcular el perfil.</p></div>
+          )}
+        </div>
+      </div>
+      <p className="scenario-caveat">
+        Estimación basada en el modelo predictivo; combina las dos ampliaciones como eventos independientes. No representa una garantía causal.
+      </p>
     </section>
   )
 }

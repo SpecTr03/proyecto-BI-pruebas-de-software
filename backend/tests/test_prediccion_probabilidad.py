@@ -65,3 +65,57 @@ def test_clasificar_riesgo_devuelve_niveles_cuantitativos() -> None:
     assert prediccion_controller._clasificar_riesgo(70) == "Alto"
     assert prediccion_controller._clasificar_riesgo(40) == "Medio"
     assert prediccion_controller._clasificar_riesgo(20) == "Bajo"
+
+
+def test_simular_escenarios_predice_perfil_base_y_accesos_contrafactuales(
+    monkeypatch,
+) -> None:
+    perfiles: list[dict[str, str]] = []
+
+    def fake_predecir(input_data: dict[str, str]) -> dict[str, float]:
+        perfiles.append(input_data)
+        puntaje = (
+            140
+            + (10 if input_data["tiene_internet"] == "Si" else 0)
+            + (20 if input_data["tiene_computador"] == "Si" else 0)
+        )
+        return {"puntaje_predicho": puntaje, "media_nacional": 150}
+
+    monkeypatch.setattr(prediccion_controller, "predecir", fake_predecir)
+    profile = {"tiene_internet": "No", "tiene_computador": "No"}
+
+    result = prediccion_controller.simular_escenarios(profile)
+
+    assert result == {
+        "puntaje_predicho": 140,
+        "puntaje_base": 140,
+        "puntaje_internet": 150,
+        "puntaje_computador": 160,
+        "puntaje_ambos": 170,
+        "media_nacional": 150,
+    }
+    assert len(perfiles) == 4
+    assert profile == {"tiene_internet": "No", "tiene_computador": "No"}
+
+
+def test_simular_escenarios_no_ofrece_mejoras_si_ya_hay_acceso(
+    monkeypatch,
+) -> None:
+    def fake_predecir(_: dict[str, str]) -> dict[str, float]:
+        return {"puntaje_predicho": 155, "media_nacional": 150}
+
+    monkeypatch.setattr(prediccion_controller, "predecir", fake_predecir)
+
+    result = prediccion_controller.simular_escenarios({
+        "tiene_internet": "Si",
+        "tiene_computador": "Si",
+    })
+
+    assert result == {
+        "puntaje_predicho": 155,
+        "puntaje_base": 155,
+        "puntaje_internet": 155,
+        "puntaje_computador": 155,
+        "puntaje_ambos": 155,
+        "media_nacional": 150,
+    }

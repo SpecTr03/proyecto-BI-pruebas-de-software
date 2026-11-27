@@ -201,6 +201,42 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .probability-empty svg { width: 42px; height: 42px; color: #e2785b; }
 .probability-error { display: flex; gap: 8px; color: #ffd8ca; font-size: 12px; }
 .probability-error svg { flex: 0 0 auto; width: 16px; height: 16px; }
+.scenario-simulation { margin-top: 26px; border: 1px solid #dfe1d9; background: rgba(255,255,255,.72); }
+.scenario-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: clamp(22px, 4vw, 34px); border-bottom: 1px solid #e3e5de; }
+.scenario-heading .eyebrow { margin-bottom: 10px; }
+.scenario-heading h3 { margin: 0 0 8px; color: #183c43; font-size: clamp(21px, 3vw, 27px); letter-spacing: -.045em; }
+.scenario-heading > div:first-child > p:last-child { margin: 0; color: #788783; font-size: 12px; line-height: 1.6; }
+.scenario-impact { display: grid; gap: 4px; min-width: max-content; }
+.scenario-impact span { color: #788783; font-size: 10px; }
+.scenario-impact strong { color: #c96148; font: 500 24px 'DM Mono', monospace; }
+.scenario-layout { display: grid; grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr); }
+.scenario-controls { display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: clamp(22px, 4vw, 34px); }
+.scenario-slider { display: grid; gap: 10px; color: #536b66; font-size: 11px; font-weight: 700; }
+.scenario-slider > span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.scenario-slider output { color: #183c43; font: 500 13px 'DM Mono', monospace; white-space: nowrap; }
+.scenario-slider input { width: 100%; height: 6px; margin: 2px 0; accent-color: #c96148; cursor: pointer; }
+.scenario-slider input:disabled { cursor: not-allowed; opacity: .5; }
+.scenario-slider small { color: #899893; font-size: 10px; font-weight: 400; line-height: 1.5; }
+.scenario-prompt { margin: 0; color: #8a6e53; font-size: 11px; line-height: 1.5; }
+.scenario-chart-wrap { min-width: 0; padding: 22px 18px 12px; border-left: 1px solid #e3e5de; overflow-x: auto; }
+.scenario-legend { display: flex; flex-wrap: wrap; gap: 14px; color: #657b77; font-size: 9px; }
+.scenario-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.scenario-legend i { width: 14px; height: 8px; display: inline-block; }
+.scenario-legend-base { background: #183c43; }
+.scenario-legend-simulated { background: #e2785b; }
+.scenario-legend-reference { height: 0 !important; border-top: 2px dashed #c99a45; }
+.scenario-chart { display: block; width: 100%; min-width: 400px; height: auto; margin-top: 8px; }
+.scenario-gridline { stroke: #e4e7df; stroke-width: 1; }
+.scenario-axis-label { fill: #81918d; font: 10px 'DM Mono', monospace; }
+.scenario-reference-line { stroke: #c99a45; stroke-width: 2; stroke-dasharray: 6 5; }
+.scenario-reference-label { fill: #987332; font: 10px 'DM Mono', monospace; }
+.scenario-bar--base { fill: #183c43; }
+.scenario-bar--simulated { fill: #e2785b; }
+.scenario-value-label { fill: #183c43; font: 500 12px 'DM Mono', monospace; }
+.scenario-empty { min-height: 240px; display: grid; align-content: center; justify-items: center; gap: 9px; color: #8a9b97; font-size: 11px; }
+.scenario-empty svg { width: 26px; height: 26px; color: #c99a45; }
+.scenario-empty p { margin: 0; }
+.scenario-caveat { margin: 0; padding: 0 clamp(22px, 4vw, 34px) 20px; color: #899893; font-size: 10px; line-height: 1.6; }
 .projected-score { margin-top: 34px; border: 1px solid #dfe1d9; background: rgba(255,255,255,.72); }
 .projected-score-heading { padding: clamp(22px, 4vw, 36px); border-bottom: 1px solid #e3e5de; }
 .projected-score-heading h2 { margin: 0 0 9px; color: #183c43; font-size: clamp(21px, 3vw, 28px); letter-spacing: -.045em; }
@@ -374,6 +410,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .probability-layout { grid-template-columns: 1fr; }
   .probability-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .probability-result { min-height: 280px; }
+  .scenario-layout { grid-template-columns: 1fr; }
+  .scenario-chart-wrap { border-top: 1px solid #e3e5de; border-left: 0; }
   .global-kpi-heading, .global-kpi-content { grid-template-columns: 1fr; }
   .global-kpi-heading { display: grid; }
   .period-filter { width: 100%; }
@@ -397,4 +435,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .probability-form { grid-template-columns: 1fr; }
   .probability-metrics { grid-template-columns: 1fr; gap: 18px; }
   .probability-result dl { grid-template-columns: 1fr; }
+  .scenario-heading { align-items: start; flex-direction: column; }
+  .scenario-impact { grid-template-columns: auto auto; align-items: baseline; gap: 10px; }
 }

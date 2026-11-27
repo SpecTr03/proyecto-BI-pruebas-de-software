@@ -315,3 +315,44 @@ def predecir(input_data: dict[str, Any]) -> dict[str, Any]:
         "nivel_riesgo": _clasificar_riesgo(probabilidad_riesgo),
         "umbral_quintil_inferior": round(quintil_inferior, 2),
     }
+
+
+def simular_escenarios(input_data: dict[str, Any]) -> dict[str, float]:
+    """Calcula puntajes contrafactuales para mejorar acceso digital."""
+    resultado_base = predecir(input_data)
+    internet_actual = str(input_data.get("tiene_internet", "")).strip().casefold()
+    computador_actual = str(input_data.get("tiene_computador", "")).strip().casefold()
+    tiene_internet = internet_actual in {"si", "sí"}
+    tiene_computador = computador_actual in {"si", "sí"}
+
+    puntaje_internet = resultado_base["puntaje_predicho"]
+    if not tiene_internet:
+        perfil_internet = {**input_data, "tiene_internet": "Si"}
+        puntaje_internet = predecir(perfil_internet)["puntaje_predicho"]
+
+    puntaje_computador = resultado_base["puntaje_predicho"]
+    if not tiene_computador:
+        perfil_computador = {**input_data, "tiene_computador": "Si"}
+        puntaje_computador = predecir(perfil_computador)["puntaje_predicho"]
+
+    puntaje_ambos = resultado_base["puntaje_predicho"]
+    if not tiene_internet and not tiene_computador:
+        perfil_ambos = {
+            **input_data,
+            "tiene_internet": "Si",
+            "tiene_computador": "Si",
+        }
+        puntaje_ambos = predecir(perfil_ambos)["puntaje_predicho"]
+    elif not tiene_internet:
+        puntaje_ambos = puntaje_internet
+    elif not tiene_computador:
+        puntaje_ambos = puntaje_computador
+
+    return {
+        **resultado_base,
+        "puntaje_base": resultado_base["puntaje_predicho"],
+        "puntaje_internet": puntaje_internet,
+        "puntaje_computador": puntaje_computador,
+        "puntaje_ambos": puntaje_ambos,
+        "media_nacional": resultado_base["media_nacional"],
+    }

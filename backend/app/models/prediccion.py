@@ -121,3 +121,13 @@ class PrediccionResponse(BaseModel):
         examples=[125.6],
         description="Puntaje límite del 20% inferior de la distribución.",
     )
+
+
+class EscenarioPrediccionResponse(PrediccionResponse):
+    """Puntajes del perfil base y sus contrafactuales de acceso digital."""
+
+    puntaje_base: float = Field(..., ge=0, le=300)
+    puntaje_internet: float = Field(..., ge=0, le=300)
+    puntaje_computador: float = Field(..., ge=0, le=300)
+    puntaje_ambos: float = Field(..., ge=0, le=300)
+    media_nacional: float = Field(..., ge=0, le=300)
