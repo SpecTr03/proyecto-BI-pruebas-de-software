@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
 from backend.app.auth import AuthenticatedUser, get_current_user
 from backend.app.controllers import modelo_controller
 from backend.app.routes import modelo as modelo_routes
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 
 class _ModeloFake:
@@ -150,4 +151,22 @@ def test_top_variable_coincide_con_el_primer_ranking(monkeypatch) -> None:
     assert (
         resultado["top_importancia"]
         == resultado["ranking"][0]["importancia"]
+    )
+
+
+def test_artefacto_entrenado_responde_ranking_en_endpoint() -> None:
+    modelo_controller.cargar_modelo.cache_clear()
+
+    response = _cliente_autenticado().get("/api/modelo/importancia")
+
+    assert response.status_code == 200
+    resultado = response.json()
+    ranking = resultado["ranking"]
+
+    assert 0 < len(ranking) <= resultado["total_features"]
+    assert resultado["top_variable"] == ranking[0]["variable"]
+    assert resultado["top_importancia"] == ranking[0]["importancia"]
+    assert all(
+        ranking[index]["importancia"] >= ranking[index + 1]["importancia"]
+        for index in range(len(ranking) - 1)
     )

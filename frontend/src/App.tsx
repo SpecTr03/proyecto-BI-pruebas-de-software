@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react'
 import { FiActivity, FiAlertCircle, FiArrowRight, FiArrowUpRight, FiBarChart2, FiCheckCircle, FiDatabase, FiDownload, FiEye, FiEyeOff, FiFileText, FiLoader, FiLock, FiLogOut, FiMail, FiMenu, FiPieChart, FiShield, FiSliders, FiTrendingUp, FiUsers, FiX } from 'react-icons/fi'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps'
+import FeatureImportanceChart from './components/FeatureImportanceChart'
 import { authHeaders, clearSession, getSession, login } from './services/authApi'
 import { getGlobalKpi, listPeriods, type GlobalKpi } from './services/kpisApi'
 import {
@@ -140,6 +141,7 @@ const roleMenu: Record<UserRole, Array<{ id: string; label: string; icon: React.
     { id: 'distributions', label: 'Distribuciones', icon: <FiPieChart /> },
     { id: 'predictions', label: 'Predicciones', icon: <FiTrendingUp /> },
     { id: 'global-projection', label: 'Puntaje proyectado', icon: <FiActivity /> },
+    { id: 'feature-importance', label: 'Importancia de variables', icon: <FiBarChart2 /> },
     { id: 'reports', label: 'Reportes de estudio', icon: <FiFileText /> },
   ],
 }
@@ -1895,6 +1897,8 @@ function Dashboard({ session, onLogout }: { session: AuthSession; onLogout: () =
             <ProbabilityPrediction />
           ) : activeView === 'global-projection' ? (
             <GlobalScoreProjection />
+          ) : activeView === 'feature-importance' ? (
+            <FeatureImportanceChart />
           ) : (
             <>
               <div className="signal-card">
