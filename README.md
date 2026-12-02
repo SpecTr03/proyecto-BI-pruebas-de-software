@@ -107,6 +107,20 @@ El frontend queda disponible en `http://localhost:5173`. Si no se define
 `frontend/vite.config.ts`. No expongas `DATABASE_URL` ni secretos en el
 frontend.
 
+### Backend (en otra terminal)
+
+Desde la raíz del repositorio, activa tu entorno virtual y asegúrate de haber
+configurado `backend\.env` como se indica arriba. Luego inicia FastAPI:
+
+```powershell
+python -m pip install -r backend\requirements.txt
+python -m uvicorn app.main:app --reload --app-dir backend --env-file backend\.env
+```
+
+La API queda disponible en `http://127.0.0.1:8000` y su documentación
+interactiva en `http://127.0.0.1:8000/docs`. Mantén ambos servidores activos
+en terminales separadas para usar la aplicación.
+
 ### Smoke test autenticado
 
 ```bash
@@ -1050,7 +1064,7 @@ Con `metodo=regresion_lineal`, el promedio proyectado es `152.45` y la tasa es `
 
 **Modelo seleccionado:** XGBoost (mejor MAE y R² entre RandomForest, GradientBoosting y XGBoost).
 
-**Resultados del entrenamiento:**
+**Comparación inicial de modelos (HU20):**
 
 | Modelo | CV MAE | Test MAE | RMSE | R² |
 |--------|--------|----------|------|-----|
@@ -1058,11 +1072,15 @@ Con `metodo=regresion_lineal`, el promedio proyectado es `152.45` y la tasa es `
 | GradientBoosting | 17.19 | 17.19 | 21.87 | 0.264 |
 | **XGBoost** | **17.02** | **17.01** | **21.69** | **0.276** |
 
-**Muestra usada:** 200,000 registros aleatorios (198,760 utilizables).
+**Muestra usada en la comparación inicial:** 200,000 registros aleatorios (198,760 utilizables).
 
-**Variables más importantes:** caracter_academico_UNIVERSIDAD (24.7%), depto_institucion_CHOCO (9.8%), metodo_programa_PRESENCIAL (7.5%), depto_reside_BOGOTÁ (5.6%), estrato (2.2%).
+**Variables más importantes en la comparación inicial:** caracter_academico_UNIVERSIDAD (24.7%), depto_institucion_CHOCO (9.8%), metodo_programa_PRESENCIAL (7.5%), depto_reside_BOGOTÁ (5.6%), estrato (2.2%).
 
 **Interpretación del R² = 0.276:** Las variables socioeconómicas y de contexto explican aproximadamente el 28% de la varianza del puntaje global. Esto es coherente con la literatura (De La Hoz et al., 2026), que indica que los puntajes previos de Saber 11 son los predictores más fuertes, mientras que las variables socioeconómicas aportan información complementaria.
+
+**Artefacto actual para HU28:** se regeneró con XGBoost 3.4.1 usando 200,000 filas válidas de `data/Resultados_Saber_Pro_limpio.csv` y una partición de prueba del 20%. En este holdout obtuvo MAE 16.92, RMSE 21.65 y R² 0.269. El artefacto contiene 102 características transformadas.
+
+**Top 5 actual:** carácter académico Universidad (20.37%), metodología Presencial (8.04%), departamento de residencia Chocó (5.87%), departamento de residencia Bogotá (5.41%) y género M (4.75%).
 
 **Endpoint de predicción:** `POST /api/predecir`
 
